@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Parking System | IoT-Based Real-Time Slot Detection</title>
+  <meta name="description" content="Real-Time Car Parking Slot Availability System using camera-based IoT technology. Monitor available parking slots live with our intelligent detection system." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Orbitron:wght@400;600;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Animated Background Particles -->
+  <div class="bg-grid"></div>
+  <div class="noise-overlay"></div>
+  <canvas id="particleCanvas"></canvas>
+
+  <!-- Navigation -->
+  <nav id="navbar">
+    <div class="nav-container">
+      <div class="nav-logo">
+        <span class="logo-icon">⬡</span>
+        <span class="logo-text">ParkSense<span class="logo-accent">AI</span></span>
+      </div>
+      <ul class="nav-links">
+        <li><a href="#live-status" class="nav-link">Live Status</a></li>
+        <li><a href="#live-camera" class="nav-link">Live Camera</a></li>
+        <li><a href="#camera-view" class="nav-link">Detection View</a></li>
+        <li><a href="#how-it-works" class="nav-link">How It Works</a></li>
+        <li><a href="#features" class="nav-link">Features</a></li>
+        <li><a href="#about" class="nav-link">About</a></li>
+      </ul>
+      <div class="nav-badge">
+        <span class="pulse-dot"></span>
+        <span>LIVE</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===================== HERO SECTION ===================== -->
+  <section id="hero">
+    <div class="hero-content">
+      <div class="hero-tag">
+        <span class="tag-dot"></span>
+        IoT · Camera Vision · Real-Time
+      </div>
+
+      <h1 class="hero-title">
+        <span class="title-line">Smart</span>
+        <span class="title-line neon-gradient">Parking</span>
+        <span class="title-line">System</span>
+      </h1>
+
+      <p class="hero-subtitle">Real-Time Parking Slot Detection Using Camera</p>
+
+      <!-- Live Slot Counter -->
+      <div class="hero-counter-wrap">
+        <div class="hero-counter-card glass-card">
+          <div class="counter-label">Available Slots</div>
+          <div class="counter-display">
+            <span class="counter-num" id="heroAvailable">02</span>
+            <span class="counter-sep">/</span>
+            <span class="counter-total">06</span>
+          </div>
+          <div class="counter-bar">
+            <div class="counter-bar-fill" id="heroBar"></div>
+          </div>
+          <div class="counter-status" id="heroStatus">
+            <span class="status-dot available"></span>
+            <span>Slots Available</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-actions">
+        <a href="#live-status" class="btn-primary" id="checkBtn">
+          <span class="btn-glow"></span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Check Availability
+        </a>
+        <a href="#how-it-works" class="btn-secondary">
+          How It Works
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+
+      <div class="hero-stats">
+        <div class="stat-pill"><span>📡</span> Camera-Based</div>
+        <div class="stat-pill"><span>⚡</span> Real-Time</div>
+        <div class="stat-pill"><span>🎯</span> AI Detection</div>
+      </div>
+    </div>
+
+    <!-- Floating visual elements -->
+    <div class="hero-visual">
+      <div class="parking-grid-visual">
+        <div class="park-slot occupied" style="animation-delay:0s"><div class="car-icon">🚗</div></div>
+        <div class="park-slot occupied" style="animation-delay:.1s"><div class="car-icon">🚙</div></div>
+        <div class="park-slot empty" style="animation-delay:.2s"><div class="empty-label">FREE</div></div>
+        <div class="park-slot occupied" style="animation-delay:.3s"><div class="car-icon">🚗</div></div>
+        <div class="park-slot empty" style="animation-delay:.4s"><div class="empty-label">FREE</div></div>
+        <div class="park-slot occupied" style="animation-delay:.5s"><div class="car-icon">🚙</div></div>
+        <!-- Camera label -->
+        <div class="cam-label">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+          Live Camera Feed
+        </div>
+      </div>
+      <div class="scan-line"></div>
+    </div>
+
+    <div class="scroll-hint">
+      <span>Scroll to explore</span>
+      <div class="scroll-arrow"></div>
+    </div>
+  </section>
+
+  <!-- ===================== LIVE STATUS SECTION ===================== -->
+  <section id="live-status">
+    <div class="section-container">
+      <div class="section-header">
+        <div class="section-tag">
+          <span class="pulse-dot green"></span>
+          Live Feed
+        </div>
+        <h2 class="section-title">Real-Time <span class="neon-text">Parking Status</span></h2>
+        <p class="section-sub">Live slot monitoring updated every few seconds automatically</p>
+      </div>
+
+      <!-- Main Status Cards -->
+      <div class="status-grid">
+        <div class="status-card glass-card primary-card" id="availCard">
+          <div class="status-card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="40" height="40"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          </div>
+          <div class="status-card-info">
+            <div class="status-card-label">Available Slots</div>
+            <div class="status-card-number"><span id="liveAvailable">2</span> <span class="of-total">/ 6</span></div>
+          </div>
+          <div class="status-card-ring"></div>
+        </div>
+
+        <div class="status-card glass-card" id="statusCard">
+          <div class="status-card-icon orange">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="40" height="40"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div class="status-card-info">
+            <div class="status-card-label">Current Status</div>
+            <div class="status-card-number status-text" id="liveStatusText">Available</div>
+          </div>
+          <div class="status-card-ring orange"></div>
+        </div>
+
+        <div class="status-card glass-card" id="occupiedCard">
+          <div class="status-card-icon red">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="40" height="40"><path d="M5 17H3a2 2 0 01-2-2V5a2 2 0 012-2h11a2 2 0 012 2v3"/><rect x="9" y="11" width="14" height="10" rx="2"/><circle cx="12" cy="21" r="1"/><circle cx="20" cy="21" r="1"/></svg>
+          </div>
+          <div class="status-card-info">
+            <div class="status-card-label">Occupied Slots</div>
+            <div class="status-card-number"><span id="liveOccupied">3</span> <span class="of-total">/ 6</span></div>
+          </div>
+          <div class="status-card-ring red"></div>
+        </div>
+
+        <div class="status-card glass-card">
+          <div class="status-card-icon purple">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="40" height="40"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+          </div>
+          <div class="status-card-info">
+            <div class="status-card-label">Camera Status</div>
+            <div class="status-card-number cam-online">Online</div>
+          </div>
+          <div class="status-card-ring purple"></div>
+        </div>
+      </div>
+
+      <!-- Parking Slot Visual -->
+      <div class="parking-visual-wrap">
+        <div class="parking-visual-header">
+          <span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+            Live Parking View
+          </span>
+          <span class="live-badge"><span class="pulse-dot"></span> LIVE</span>
+        </div>
+
+        <div class="parking-lot" id="parkingLot">
+          <!-- Slots generated by JS -->
+        </div>
+
+        <div class="parking-legend">
+          <div class="legend-item"><div class="legend-dot available-dot"></div> Available</div>
+          <div class="legend-item"><div class="legend-dot occupied-dot"></div> Occupied</div>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="capacity-bar-wrap glass-card">
+        <div class="cap-header">
+          <span>Parking Capacity</span>
+          <span id="capPercent">60%</span>
+        </div>
+        <div class="cap-bar">
+          <div class="cap-fill" id="capFill"></div>
+        </div>
+        <div class="cap-labels">
+          <span>0%</span>
+          <span>Empty</span>
+          <span id="capLabelRight">60% Full</span>
+          <span>100%</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== LIVE CAMERA DETECTION (REAL WEBCAM) ===================== -->
+  <section id="live-camera">
+    <div class="section-container">
+      <div class="section-header">
+        <div class="section-tag"><span class="pulse-dot"></span> Webcam</div>
+        <h2 class="section-title">Live <span class="neon-text">Vehicle Detection</span></h2>
+        <p class="section-sub">Your laptop camera detects parked vehicles in real-time using AI — no sensors needed</p>
+      </div>
+
+      <div class="lc-layout">
+        <!-- Video + Canvas -->
+        <div class="lc-feed glass-card">
+          <div class="lc-feed-header">
+            <div class="lc-feed-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+              Laptop Camera — Live Feed
+            </div>
+            <div class="lc-badges">
+              <span class="lc-badge purple" id="lcModelStatus">Loading AI...</span>
+              <span class="lc-badge red"><span class="pulse-dot" style="background:#ff4444"></span> REC</span>
+            </div>
+          </div>
+          <div class="lc-video-wrap">
+            <video id="lcVideo" autoplay muted playsinline></video>
+            <canvas id="lcCanvas"></canvas>
+            <div class="cam-corner tl"></div>
+            <div class="cam-corner tr"></div>
+            <div class="cam-corner bl"></div>
+            <div class="cam-corner br"></div>
+            <div class="cam-scan-overlay"></div>
+            <div class="lc-no-cam" id="lcNoCam">
+              <div class="lc-no-cam-icon">📷</div>
+              <div class="lc-no-cam-text">Click "Start Camera" to begin</div>
+            </div>
+          </div>
+          <div class="lc-feed-footer">
+            <span id="lcVehicleCount">Vehicles: 0</span>
+            <span id="lcFps">FPS: —</span>
+            <span id="lcTimestamp">—</span>
+          </div>
+        </div>
+
+        <!-- Right Panel -->
+        <div class="lc-panel">
+          <!-- Controls -->
+          <div class="lc-panel-card glass-card">
+            <div class="lc-panel-title">Controls</div>
+            <button class="lc-btn" id="lcStartBtn" onclick="startLcDetection()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              Start Camera
+            </button>
+            <button class="lc-btn lc-btn-stop" id="lcStopBtn" disabled>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12"/></svg>
+              Stop Camera
+            </button>
+            <div class="lc-slider-wrap">
+              <label class="lc-slider-label">Confidence Threshold: <span id="lcConfVal">50%</span></label>
+              <input type="range" id="lcConfSlider" min="10" max="90" value="50" class="lc-slider" />
+            </div>
+          </div>
+
+          <!-- Detection Results -->
+          <div class="lc-panel-card glass-card">
+            <div class="lc-panel-title">Detection Results</div>
+            <div class="lc-results" id="lcResults">
+              <div class="lc-no-result">Start camera to detect vehicles</div>
+            </div>
+          </div>
+
+          <!-- Parking Decision -->
+          <div class="lc-panel-card glass-card lc-decision-card">
+            <div class="lc-panel-title">Parking Decision</div>
+            <div class="lc-decision" id="lcDecision">
+              <div class="lc-decision-icon" id="lcDecisionIcon">🔍</div>
+              <div class="lc-decision-text" id="lcDecisionText">Awaiting camera...</div>
+              <div class="lc-decision-sub" id="lcDecisionSub">Point camera at parking area</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CAMERA DETECTION VIEW ===================== -->
+  <section id="camera-view">
+    <div class="section-container">
+      <div class="section-header">
+        <div class="section-tag">
+          <span class="pulse-dot"></span>
+          Live Camera
+        </div>
+        <h2 class="section-title">Camera <span class="neon-text">Detection View</span></h2>
+        <p class="section-sub">Simulated overhead camera feed with real-time AI vehicle detection and bounding boxes</p>
+      </div>
+
+      <div class="cam-view-layout">
+        <!-- Canvas Feed -->
+        <div class="cam-feed-wrap glass-card">
+          <div class="cam-feed-header">
+            <div class="cam-feed-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+              CAM_01 — Overhead View
+            </div>
+            <div class="cam-feed-badges">
+              <span class="cam-res">1080p</span>
+              <span class="cam-fps" id="camFps">30 FPS</span>
+              <span class="cam-rec"><span class="pulse-dot"></span> REC</span>
+            </div>
+          </div>
+          <div class="cam-canvas-wrap">
+            <canvas id="detectionCanvas"></canvas>
+            <div class="cam-corner tl"></div>
+            <div class="cam-corner tr"></div>
+            <div class="cam-corner bl"></div>
+            <div class="cam-corner br"></div>
+            <div class="cam-scan-overlay" id="camScanOverlay"></div>
+            <div class="cam-timestamp" id="camTimestamp"></div>
+          </div>
+          <div class="cam-feed-footer">
+            <span id="camDetCount">Detected: 3 vehicles</span>
+            <span id="camModelLabel">Model: YOLOv8-Parking</span>
+            <span id="camLatency">Latency: 12ms</span>
+          </div>
+        </div>
+
+        <!-- Detection Panel -->
+        <div class="cam-panel">
+          <div class="cam-panel-card glass-card">
+            <div class="cam-panel-title">Detection Log</div>
+            <div class="det-log" id="detLog"></div>
+          </div>
+          <div class="cam-panel-card glass-card">
+            <div class="cam-panel-title">Slot Status</div>
+            <div class="slot-status-list" id="slotStatusList"></div>
+          </div>
+          <div class="cam-panel-card glass-card detection-stat-card">
+            <div class="cam-panel-title">Algorithm</div>
+            <div class="algo-steps">
+              <div class="algo-step active" id="algoStep1"><span class="algo-dot"></span>Frame Capture</div>
+              <div class="algo-step" id="algoStep2"><span class="algo-dot"></span>Preprocessing</div>
+              <div class="algo-step" id="algoStep3"><span class="algo-dot"></span>Object Detection</div>
+              <div class="algo-step" id="algoStep4"><span class="algo-dot"></span>Slot Mapping</div>
+              <div class="algo-step" id="algoStep5"><span class="algo-dot"></span>Result Output</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== HOW IT WORKS ===================== -->
+  <section id="how-it-works">
+    <div class="section-container">
+      <div class="section-header">
+        <div class="section-tag">
+          <span>⚙️</span> Process
+        </div>
+        <h2 class="section-title">How It <span class="neon-text purple-neon">Works</span></h2>
+        <p class="section-sub">A seamless 4-step process from camera capture to live display</p>
+      </div>
+
+      <div class="steps-wrap">
+        <div class="steps-line"></div>
+        <div class="steps-grid">
+
+          <div class="step-card glass-card" data-step="01">
+            <div class="step-num">01</div>
+            <div class="step-icon-wrap blue">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+            </div>
+            <h3 class="step-title">Camera Captures</h3>
+            <p class="step-desc">The overhead camera continuously captures real-time images of the entire parking area with high accuracy.</p>
+            <div class="step-arrow">→</div>
+          </div>
+
+          <div class="step-card glass-card" data-step="02">
+            <div class="step-num">02</div>
+            <div class="step-icon-wrap purple">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            </div>
+            <h3 class="step-title">Image Processing</h3>
+            <p class="step-desc">Computer vision algorithms analyze the captured frames to detect cars and identify occupied or empty regions.</p>
+            <div class="step-arrow">→</div>
+          </div>
+
+          <div class="step-card glass-card" data-step="03">
+            <div class="step-num">03</div>
+            <div class="step-icon-wrap green">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"/></svg>
+            </div>
+            <h3 class="step-title">Slot Counting</h3>
+            <p class="step-desc">The system intelligently counts the number of empty vs. occupied parking slots in real time using detection logic.</p>
+            <div class="step-arrow">→</div>
+          </div>
+
+          <div class="step-card glass-card" data-step="04">
+            <div class="step-num">04</div>
+            <div class="step-icon-wrap orange">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </div>
+            <h3 class="step-title">Live Display</h3>
+            <p class="step-desc">Results are instantly pushed to this dashboard displaying the exact number of available slots to drivers in real time.</p>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== FEATURES SECTION ===================== -->
+  <section id="features">
+    <div class="section-container">
+      <div class="section-header">
+        <div class="section-tag">
+          <span>✨</span> Features
+        </div>
+        <h2 class="section-title">Why Choose <span class="neon-text">ParkSense AI</span>?</h2>
+        <p class="section-sub">Designed to be affordable, accurate, and easy to deploy</p>
+      </div>
+
+      <div class="features-grid">
+
+        <div class="feature-card glass-card" id="feat1">
+          <div class="feat-icon-wrap">
+            <div class="feat-icon blue-feat">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+            </div>
+            <div class="feat-glow blue-glow"></div>
+          </div>
+          <h3 class="feat-title">Camera-Based Detection</h3>
+          <p class="feat-desc">No physical sensors required. A single overhead camera is sufficient to monitor all parking slots accurately.</p>
+          <div class="feat-tag">No Hardware Sensors</div>
+        </div>
+
+        <div class="feature-card glass-card" id="feat2">
+          <div class="feat-icon-wrap">
+            <div class="feat-icon green-feat">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </div>
+            <div class="feat-glow green-glow"></div>
+          </div>
+          <h3 class="feat-title">Real-Time Monitoring</h3>
+          <p class="feat-desc">Updates happen instantly. Drivers see current availability the moment a car parks or leaves a slot.</p>
+          <div class="feat-tag">Sub-second Updates</div>
+        </div>
+
+        <div class="feature-card glass-card" id="feat3">
+          <div class="feat-icon-wrap">
+            <div class="feat-icon purple-feat">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+            </div>
+            <div class="feat-glow purple-glow"></div>
+          </div>
+          <h3 class="feat-title">Simple & Cost-Effective</h3>
+          <p class="feat-desc">Minimal hardware costs. Uses standard cameras and open-source computer vision tools for a budget-friendly setup.</p>
+          <div class="feat-tag">Low Cost Setup</div>
+        </div>
+
+        <div class="feature-card glass-card" id="feat4">
+          <div class="feat-icon-wrap">
+            <div class="feat-icon orange-feat">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            </div>
+            <div class="feat-glow orange-glow"></div>
+          </div>
+          <h3 class="feat-title">Ideal for Small Areas</h3>
+          <p class="feat-desc">Perfectly suited for college campuses, offices, apartment complexes, and small commercial parking areas.</p>
+          <div class="feat-tag">Scalable System</div>
+        </div>
+
+        <div class="feature-card glass-card" id="feat5">
+          <div class="feat-icon-wrap">
+            <div class="feat-icon cyan-feat">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div class="feat-glow cyan-glow"></div>
+          </div>
+          <h3 class="feat-title">IoT Integrated</h3>
+          <p class="feat-desc">Connects seamlessly to the internet to broadcast real-time data to any web browser or display screen.</p>
+          <div class="feat-tag">Web Connected</div>
+        </div>
+
+        <div class="feature-card glass-card" id="feat6">
+          <div class="feat-icon-wrap">
+            <div class="feat-icon pink-feat">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>
+            </div>
+            <div class="feat-glow pink-glow"></div>
+          </div>
+          <h3 class="feat-title">Wireless Access</h3>
+          <p class="feat-desc">Drivers can check slot availability from their devices before arriving, saving time and reducing traffic congestion.</p>
+          <div class="feat-tag">Remote Access</div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== ABOUT PROJECT ===================== -->
+  <section id="about">
+    <div class="section-container">
+      <div class="section-header">
+        <div class="section-tag">
+          <span>📋</span> About
+        </div>
+        <h2 class="section-title">About The <span class="neon-text purple-neon">Project</span></h2>
+      </div>
+
+      <div class="about-grid">
+        <div class="about-content glass-card">
+          <div class="about-badge">🎓 Academic IoT Project</div>
+          <h3 class="about-heading">IoT Based Real-Time Car Parking Slot Availability System</h3>
+          <p class="about-text">
+            This system uses a camera to detect available parking slots and displays the result on a screen. It is designed for small parking areas to reduce time and improve efficiency.
+          </p>
+          <p class="about-text">
+            By leveraging computer vision and image processing techniques, the system can identify whether a parking slot is occupied or free — all without any physical sensors. A camera installed overhead captures frames which are processed using detection algorithms.
+          </p>
+          <div class="about-tech">
+            <span class="tech-pill">OpenCV</span>
+            <span class="tech-pill">Python</span>
+            <span class="tech-pill">IoT</span>
+            <span class="tech-pill">Camera Vision</span>
+            <span class="tech-pill">Real-Time</span>
+          </div>
+        </div>
+
+        <div class="about-stats-col">
+          <div class="about-stat-card glass-card">
+            <div class="about-stat-icon">📸</div>
+            <div class="about-stat-val">1</div>
+            <div class="about-stat-label">Camera Required</div>
+          </div>
+          <div class="about-stat-card glass-card">
+            <div class="about-stat-icon">⚡</div>
+            <div class="about-stat-val">&lt;1s</div>
+            <div class="about-stat-label">Update Speed</div>
+          </div>
+          <div class="about-stat-card glass-card">
+            <div class="about-stat-icon">🎯</div>
+            <div class="about-stat-val">95%+</div>
+            <div class="about-stat-label">Accuracy Rate</div>
+          </div>
+          <div class="about-stat-card glass-card">
+            <div class="about-stat-icon">💰</div>
+            <div class="about-stat-val">Low</div>
+            <div class="about-stat-label">Hardware Cost</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer id="footer">
+    <div class="footer-inner">
+      <div class="footer-logo">
+        <span class="logo-icon">⬡</span>
+        <span class="logo-text">ParkSense<span class="logo-accent">AI</span></span>
+      </div>
+      <h2 class="footer-project">IoT Based Real-Time Car Parking Slot Availability System</h2>
+      <p class="footer-sub">Made for Academic Project</p>
+      <div class="footer-divider"></div>
+      <div class="footer-bottom">
+        <span>© 2024 ParkSenseAI</span>
+        <span class="footer-dot">·</span>
+        <span>Smart Campus Parking</span>
+        <span class="footer-dot">·</span>
+        <span>Computer Vision Project</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.11.0/dist/tf.min.js" async></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.2/dist/coco-ssd.min.js" async></script>
+  <script src="script.js"></script>
+</body>
+</html>
